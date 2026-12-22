@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1c4d3c" />
+    <meta name="description" content="小满账本：几秒记一笔，随时查改，月底看清收支和分类。数据只保存在当前浏览器。" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>小满账本｜几秒记一笔</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="core.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" /></symbol>
+        <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" /></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10.5" rx="3" /><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10M12 14v2.5" /></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M7 7l.8 12.5h8.4L17 7M10 11v5M14 11v5" /></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15" /></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5v-11M7.5 8.5 12 4l4.5 4.5M4.5 19.5h15" /></symbol>
+        <symbol id="i-warning" viewBox="0 0 24 24"><path d="M10.3 4.7 2.9 17.3a1.7 1.7 0 0 0 1.5 2.5h15.2a1.7 1.7 0 0 0 1.5-2.5L13.7 4.7a2 2 0 0 0-3.4 0Z" /><path d="M12 9v5M12 17.2v.1" /></symbol>
+        <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5c2.7-.9 5.3-.4 8 1.4 2.7-1.8 5.3-2.3 8-1.4v13c-2.7-.9-5.3-.4-8 1.4-2.7-1.8-5.3-2.3-8-1.4v-13Z" /><path d="M12 6.9v13" /></symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12V3.5Z" /><path d="M14.5 3.8A8.5 8.5 0 0 1 20.2 9.5h-5.7V3.8Z" /></symbol>
+        <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3" /><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></symbol>
+        <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v18l-2.3-1.5-2.4 1.5-2.6-1.5-2.4 1.5L6 20V3.5Z" /><path d="M9 8h6M9 12h6M9 16h3.5" /></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19 6v5.2c0 4.6-3 7.7-7 9.8-4-2.1-7-5.2-7-9.8V6l7-3Z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></symbol>
+        <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M4 11.5h16a8 8 0 0 1-16 0Z" /><path d="M8 4v3.5M12 3v4.5M16 4v3.5M7.5 20h9" /></symbol>
+        <symbol id="i-bus" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="16" rx="3" /><path d="M5 11h14M8 19.5V21M16 19.5V21M8 15h.01M16 15h.01" /></symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l1 12.5h-15L5.5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></symbol>
+        <symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 10h16l-1.7 8.5a2 2 0 0 1-2 1.5H7.7a2 2 0 0 1-2-1.5L4 10Z" /><path d="m8 10 2-6M16 10l-2-6M9 14v2M15 14v2" /></symbol>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5" /><path d="M5.5 9.5V20h13V9.5" /><path d="M10 20v-5h4v5" /></symbol>
+        <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.7 5.5l-1.4 3.3a2.2 2.2 0 0 1-3.6.7L14 16h-4l-1.7 1.5a2.2 2.2 0 0 1-3.6-.7l-1.4-3.3A4 4 0 0 1 7 8Z" /><path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01" /></symbol>
+        <symbol id="i-medical" viewBox="0 0 24 24"><path d="M20 9.2c0 4.4-8 10.3-8 10.3S4 13.6 4 9.2a4.5 4.5 0 0 1 8-2.8 4.5 4.5 0 0 1 8 2.8Z" /><path d="M8 10.5h8M12 6.5v8" /></symbol>
+        <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M8 12h.01M12 12h.01M16 12h.01" /></symbol>
+        <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="3" /><path d="M8.5 7V5.5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2V7M3.5 12.5c5.5 2.2 11.5 2.2 17 0M12 12v2" /></symbol>
+        <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2" /><path d="M3 9h18v3H3zM12 9v11" /><path d="M12 9C9 9 7.5 7.8 7.5 6.2A2.2 2.2 0 0 1 11.6 5c.4 1 .4 2.1.4 4ZM12 9c3 0 4.5-1.2 4.5-2.8A2.2 2.2 0 0 0 12.4 5c-.4 1-.4 2.1-.4 4Z" /></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.2 2" /></symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 6-7" /><path d="M15 8h5v5" /></symbol>
+      </defs>
+    </svg>
+
+    <div class="page-glow page-glow--one" aria-hidden="true"></div>
+    <div class="page-glow page-glow--two" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand" type="button" data-nav="ledger" aria-label="小满账本，回到账本">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40">
+              <path d="M10.5 11.8c3.4-1.1 6.8-.6 9.5 1.6 2.7-2.2 6.1-2.7 9.5-1.6v16.2c-3.4-1.1-6.8-.6-9.5 1.6-2.7-2.2-6.1-2.7-9.5-1.6V11.8Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M20 13.4v11.4M16.5 16.9h7M16.5 20.2h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>小满账本</strong>
+            <span>记下日常，心里有数</span>
+          </span>
+        </button>
+        <span class="local-pill" title="账本保存在当前浏览器中，不会自动上传">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <span>仅存本机</span>
+        </span>
+      </header>
+
+      <div id="storage-alert" class="storage-alert" role="alert" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+        <p id="storage-alert-text"></p>
+        <button class="text-link text-link--light" type="button" data-nav="data">去处理</button>
+      </div>
+
+      <main id="app-main">
+        <!-- 账本：月度概览 + 极速记账 + 当月流水 -->
+        <section id="view-ledger" class="view" data-view="ledger" aria-labelledby="ledger-title">
+          <h2 id="ledger-title" class="sr-only">账本</h2>
+          <div class="ledger-layout">
+            <div class="entry-column">
+              <article class="overview-card ledger-overview" aria-labelledby="overview-title">
+                <div class="month-switcher month-switcher--dark">
+                  <button class="month-arrow" type="button" data-month-step="-1" aria-label="上一个月">
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                  </button>
+                  <button class="month-label-btn" type="button" data-open-month-picker aria-label="选择月份">
+                    <span data-month-label>本月</span>
+                    <span class="month-now-tag" data-current-month-tag>本月</span>
+                  </button>
+                  <button class="month-arrow" type="button" data-month-step="1" aria-label="下一个月">
+                    <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+                <div class="overview-main">
+                  <p class="overview-kicker" id="overview-title">本月支出</p>
+                  <div class="overview-amount">
+                    <span class="overview-currency">¥</span><span data-expense-amount>0.00</span>
+                  </div>
+                </div>
+                <div class="overview-stats">
+                  <div class="overview-stat">
+                    <span class="overview-stat-label">本月收入</span>
+                    <strong data-income-total>¥0.00</strong>
+                  </div>
+                  <div class="overview-stat">
+                    <span class="overview-stat-label">本月结余</span>
+                    <strong data-balance-total>¥0.00</strong>
+                  </div>
+                </div>
+                <div class="overview-orbit overview-orbit--one" aria-hidden="true"></div>
+                <div class="overview-orbit overview-orbit--two" aria-hidden="true"></div>
+              </article>
+
+              <article class="quick-card" aria-labelledby="quick-title">
+                <div class="quick-head">
+                  <div class="quick-title-group">
+                    <h3 id="quick-title">记一笔</h3>
+                    <p>输入金额，点分类就存下</p>
+                  </div>
+                  <div class="segmented segmented--light" id="quick-type-group" role="group" aria-label="收支类型">
+                    <button type="button" data-quick-type="expense" aria-pressed="true">支出</button>
+                    <button type="button" data-quick-type="income" aria-pressed="false">收入</button>
+                  </div>
+                </div>
+
+                <div class="quick-amount-block">
+                  <label class="sr-only" for="quick-amount">金额</label>
+                  <div class="amount-box" id="quick-amount-box">
+                    <span class="amount-currency" aria-hidden="true">¥</span>
+                    <input id="quick-amount" name="quick-amount" type="text" inputmode="decimal" placeholder="0.00" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="quick-amount-hint quick-amount-error" />
+                  </div>
+                  <div class="amount-meta">
+                    <p class="amount-hint" id="quick-amount-hint">最多两位小数</p>
+                    <p class="field-error" id="quick-amount-error" role="alert" hidden></p>
+                  </div>
+                </div>
+
+                <div class="quick-fields">
+                  <label class="compact-field compact-field--date" for="quick-date">
+                    <span class="compact-label">日期</span>
+                    <span class="compact-control">
+                      <svg class="icon compact-leading-icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                      <input id="quick-date" name="quick-date" type="date" aria-describedby="quick-date-hint" />
+                    </span>
+                  </label>
+                  <label class="compact-field" for="quick-note">
+                    <span class="compact-label">备注 <span class="optional">选填</span></span>
+                    <span class="compact-control">
+                      <input id="quick-note" name="quick-note" type="text" maxlength="100" placeholder="比如：和朋友吃午饭" autocomplete="off" />
+                    </span>
+                  </label>
+                </div>
+                <p class="sr-only" id="quick-date-hint">默认今天，留空时也按今天记账</p>
+
+                <div class="quick-categories-head">
+                  <span class="quick-categories-title" id="quick-category-title">点分类，立即保存</span>
+                  <span class="quick-mode-label" id="quick-mode-label">支出 · 8 类</span>
+                </div>
+                <div class="category-grid" id="quick-category-grid" role="group" aria-labelledby="quick-category-title"></div>
+              </article>
+            </div>
+
+            <section class="ledger-panel" aria-labelledby="ledger-list-title">
+              <div class="ledger-head">
+                <div class="ledger-heading">
+                  <p class="eyebrow">流水</p>
+                  <h3 id="ledger-list-title">本月明细 <span class="count-pill" id="ledger-count">0 笔</span></h3>
+                </div>
+                <div class="filter-group" role="group" aria-label="按收支筛选">
+                  <button type="button" data-filter="all" aria-pressed="true">全部</button>
+                  <button type="button" data-filter="expense" aria-pressed="false">支出</button>
+                  <button type="button" data-filter="income" aria-pressed="false">收入</button>
+                </div>
+              </div>
+
+              <div id="ledger-groups" class="ledger-groups"></div>
+
+              <div id="ledger-empty" class="empty-state" hidden>
+                <div class="empty-art" aria-hidden="true">
+                  <svg class="icon"><use href="#i-receipt"></use></svg>
+                </div>
+                <h4 id="ledger-empty-title">这个月还没有流水</h4>
+                <p id="ledger-empty-desc">输入金额，点一个分类，第一笔就记下了。</p>
+                <button type="button" class="btn btn-soft" id="ledger-empty-action" data-filter="all" hidden>查看全部流水</button>
+              </div>
+
+              <div class="ledger-footnote">
+                <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                <span>账目只保存在这台设备的浏览器里</span>
+                <button class="text-link" type="button" data-nav="data">去备份</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- 月度汇总 -->
+        <section id="view-summary" class="view" data-view="summary" aria-labelledby="summary-title" hidden>
+          <div class="summary-shell">
+            <div class="section-intro">
+              <p class="eyebrow">月度汇总</p>
+              <h2 id="summary-title">这个月，钱花在哪儿了？</h2>
+              <p class="section-desc">只统计所选自然月，分类按金额从高到低排列。</p>
+            </div>
+
+            <article class="overview-card summary-overview" aria-labelledby="summary-balance-label">
+              <div class="month-switcher month-switcher--dark">
+                <button class="month-arrow" type="button" data-month-step="-1" aria-label="上一个月">
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                </button>
+                <button class="month-label-btn" type="button" data-open-month-picker aria-label="选择月份">
+                  <span data-month-label>本月</span>
+                  <span class="month-now-tag" data-current-month-tag>本月</span>
+                </button>
+                <button class="month-arrow" type="button" data-month-step="1" aria-label="下一个月">
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+              </div>
+              <div class="overview-main">
+                <p class="overview-kicker" id="summary-balance-label">本月结余</p>
+                <div class="overview-amount">
+                  <span class="overview-sign" id="summary-balance-sign" hidden>-</span><span class="overview-currency">¥</span><span data-summary-balance>0.00</span>
+                </div>
+                <p class="balance-formula">结余 = 收入 − 支出</p>
+              </div>
+              <div class="summary-stat-grid">
+                <div class="summary-stat">
+                  <span class="summary-stat-icon summary-stat-icon--income" aria-hidden="true">
+                    <svg class="icon"><use href="#i-trend"></use></svg>
+                  </span>
+                  <div>
+                    <span class="summary-stat-label">本月收入</span>
+                    <strong data-summary-income>¥0.00</strong>
+                  </div>
+                </div>
+                <div class="summary-stat">
+                  <span class="summary-stat-icon summary-stat-icon--expense" aria-hidden="true">
+                    <svg class="icon"><use href="#i-receipt"></use></svg>
+                  </span>
+                  <div>
+                    <span class="summary-stat-label">本月支出</span>
+                    <strong data-summary-expense>¥0.00</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="overview-orbit overview-orbit--one" aria-hidden="true"></div>
+              <div class="overview-orbit overview-orbit--two" aria-hidden="true"></div>
+            </article>
+
+            <div class="breakdown-grid">
+              <article class="breakdown-card" aria-labelledby="expense-breakdown-title">
+                <header class="breakdown-head">
+                  <div class="breakdown-title-wrap">
+                    <span class="breakdown-mark breakdown-mark--expense" aria-hidden="true"></span>
+                    <h3 id="expense-breakdown-title">支出分类</h3>
+                  </div>
+                  <div class="breakdown-total">
+                    <span>合计</span>
+                    <strong data-summary-expense>¥0.00</strong>
+                  </div>
+                </header>
+                <div class="breakdown-list" id="expense-breakdown"></div>
+              </article>
+
+              <article class="breakdown-card" aria-labelledby="income-breakdown-title">
+                <header class="breakdown-head">
+                  <div class="breakdown-title-wrap">
+                    <span class="breakdown-mark breakdown-mark--income" aria-hidden="true"></span>
+                    <h3 id="income-breakdown-title">收入分类</h3>
+                  </div>
+                  <div class="breakdown-total">
+                    <span>合计</span>
+                    <strong data-summary-income>¥0.00</strong>
+                  </div>
+                </header>
+                <div class="breakdown-list" id="income-breakdown"></div>
+              </article>
+            </div>
+
+            <p class="summary-privacy">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+              <span>每一笔都按记录里的日期归入自然月；新增、修改或删除后，这里会立即重新计算。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- 数据与备份 -->
+        <section id="view-data" class="view" data-view="data" aria-labelledby="data-title" hidden>
+          <div class="data-shell">
+            <div class="section-intro">
+              <p class="eyebrow">数据与备份</p>
+              <h2 id="data-title">账本只在这台设备里</h2>
+              <p class="section-desc">没有账号，也没有云端同步。下面两件事，能让这本账更安心。</p>
+            </div>
+
+            <article class="storage-card">
+              <div class="storage-copy">
+                <span class="storage-badge">
+                  <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+                  当前浏览器 · 本地存储
+                </span>
+                <h3>这个浏览器，就是账本的家</h3>
+                <p>每次改动都会自动保存。刷新或重新打开页面，记录和汇总都在。</p>
+                <div class="storage-warning">
+                  <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+                  <p><strong>请记得手动备份。</strong>清除浏览器站点数据、更换手机或浏览器，当前账本都无法找回。</p>
+                </div>
+              </div>
+              <dl class="storage-stats">
+                <div>
+                  <dt>全部记录</dt>
+                  <dd><span id="stat-record-count">0</span><small>笔</small></dd>
+                </div>
+                <div>
+                  <dt>覆盖月份</dt>
+                  <dd><span id="stat-month-count">0</span><small>个月</small></dd>
+                </div>
+                <div>
+                  <dt>本地占用</dt>
+                  <dd><span id="stat-storage-size">0.1</span><small>KB</small></dd>
+                </div>
+              </dl>
+            </article>
+
+            <article class="backup-card" aria-labelledby="backup-title">
+              <header class="backup-head">
+                <div>
+                  <p class="eyebrow">最后保障</p>
+                  <h3 id="backup-title">手动备份与恢复</h3>
+                </div>
+                <span class="format-pill">JSON · 格式 v1</span>
+              </header>
+              <p class="backup-desc">备份文件包含全部记录的类型、金额、分类、日期、备注和版本信息。建议定期导出一次，并存到你信任的地方。</p>
+
+              <div class="backup-actions">
+                <div class="backup-action">
+                  <span class="backup-action-icon backup-action-icon--export" aria-hidden="true">
+                    <svg class="icon"><use href="#i-download"></use></svg>
+                  </span>
+                  <div class="backup-action-copy">
+                    <h4>导出备份</h4>
+                    <p>把完整账本下载成一个 JSON 文件，交给你自己保管。</p>
+                  </div>
+                  <button class="btn btn-primary" id="export-backup" type="button">导出备份</button>
+                </div>
+
+                <div class="backup-action">
+                  <span class="backup-action-icon backup-action-icon--import" aria-hidden="true">
+                    <svg class="icon"><use href="#i-upload"></use></svg>
+                  </span>
+                  <div class="backup-action-copy">
+                    <h4>从备份恢复</h4>
+                    <p>选择之前导出的 JSON 文件。确认后会覆盖当前全部数据。</p>
+                  </div>
+                  <button class="btn btn-secondary" id="import-backup" type="button">选择备份文件</button>
+                  <input id="backup-file-input" type="file" accept=".json,application/json" hidden />
+                </div>
+              </div>
+
+              <div id="backup-feedback" class="backup-feedback" role="status" hidden></div>
+
+              <div class="backup-notes">
+                <p><span class="note-dot" aria-hidden="true"></span>恢复前会明确提示“将覆盖当前数据”，并要求再次确认。</p>
+                <p><span class="note-dot" aria-hidden="true"></span>文件损坏或格式不符时会说明原因，不会改动现有数据。</p>
+              </div>
+            </article>
+
+            <footer class="app-meta">
+              <span>小满账本 · 版本 1.0.0</span>
+              <span>单人 · 单手机 · 人民币</span>
+            </footer>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item" type="button" data-nav="ledger" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+        <span>账本</span>
+      </button>
+      <button class="nav-item" type="button" data-nav="summary">
+        <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+        <span>汇总</span>
+      </button>
+      <button class="nav-item" type="button" data-nav="data">
+        <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+        <span>数据</span>
+      </button>
+    </nav>
+
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- 修改记录 -->
+    <dialog id="edit-dialog" class="modal edit-modal" aria-labelledby="edit-title">
+      <form id="edit-form" class="modal-panel" novalidate>
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">编辑流水</p>
+            <h2 id="edit-title" tabindex="-1">修改这笔记录</h2>
+          </div>
+          <button class="icon-btn" type="button" data-close-edit aria-label="关闭编辑窗口">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <fieldset class="field-block">
+            <legend>收支类型</legend>
+            <div class="segmented segmented--light segmented--wide" id="edit-type-group" role="group" aria-label="收支类型">
+              <button type="button" data-edit-type="expense" aria-pressed="true">支出</button>
+              <button type="button" data-edit-type="income" aria-pressed="false">收入</button>
+            </div>
+          </fieldset>
+
+          <div class="form-field">
+            <label for="edit-amount">金额</label>
+            <div class="edit-amount-box" id="edit-amount-box">
+              <span aria-hidden="true">¥</span>
+              <input id="edit-amount" name="edit-amount" type="text" inputmode="decimal" maxlength="20" autocomplete="off" spellcheck="false" aria-describedby="edit-amount-error" />
+            </div>
+            <p class="field-error" id="edit-amount-error" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="field-block">
+            <legend id="edit-category-legend">分类</legend>
+            <div class="category-grid edit-category-grid" id="edit-category-grid" role="group" aria-labelledby="edit-category-legend"></div>
+            <p class="field-error" id="edit-category-error" role="alert" hidden></p>
+          </fieldset>
+
+          <div class="edit-meta-grid">
+            <div class="form-field">
+              <label for="edit-date">日期 <span class="optional">留空按今天</span></label>
+              <input class="text-control" id="edit-date" name="edit-date" type="date" aria-describedby="edit-date-error" />
+              <p class="field-error" id="edit-date-error" role="alert" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="edit-note">备注 <span class="optional">选填</span></label>
+              <input class="text-control" id="edit-note" name="edit-note" type="text" maxlength="100" placeholder="写点什么…" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-danger-quiet" id="edit-delete" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+            删除这笔
+          </button>
+          <div class="modal-actions-right">
+            <button class="btn btn-quiet" type="button" data-close-edit>取消</button>
+            <button class="btn btn-primary" type="submit">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- 通用二次确认 -->
+    <dialog id="confirm-dialog" class="modal confirm-modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <div class="modal-panel confirm-panel">
+        <div class="confirm-icon" id="confirm-icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-warning"></use></svg>
+        </div>
+        <p class="eyebrow" id="confirm-eyebrow">请确认</p>
+        <h2 id="confirm-title">将覆盖当前数据</h2>
+        <p class="confirm-message" id="confirm-message"></p>
+        <div class="confirm-actions">
+          <button class="btn btn-quiet" id="confirm-cancel" type="button">取消</button>
+          <button class="btn btn-danger" id="confirm-ok" type="button">确认</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- 月份选择 -->
+    <dialog id="month-dialog" class="modal month-modal" aria-labelledby="month-dialog-title">
+      <div class="modal-panel month-panel">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">切换视图</p>
+            <h2 id="month-dialog-title" tabindex="-1">选择月份</h2>
+          </div>
+          <button class="icon-btn" type="button" id="month-close" aria-label="关闭月份选择">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+          </button>
+        </div>
+        <div class="year-stepper">
+          <button class="month-arrow month-arrow--light" type="button" id="year-prev" aria-label="上一年">
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+          </button>
+          <strong id="month-year-label">2026年</strong>
+          <button class="month-arrow month-arrow--light" type="button" id="year-next" aria-label="下一年">
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </button>
+        </div>
+        <div class="month-grid" id="month-grid" role="group" aria-label="选择月份"></div>
+        <button class="btn btn-soft month-today-btn" type="button" id="this-month-button">回到本月</button>
+      </div>
+    </dialog>
+
+    <noscript>
+      <div class="noscript-card">小满账本需要启用 JavaScript 才能记账。请在浏览器设置中允许 JavaScript 后重新打开。</div>
+    </noscript>
+  </body>
+</html>
